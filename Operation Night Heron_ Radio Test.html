@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><title>Operation Night Heron: Radio Test</title>
+<style>
+:root{--bg:#e4e9ed;--card:#f8fafb;--ink:#14202b;--mut:#56646f;--line:#c4ced6;--acc:#1d5fa8;--ok:#1f7a4d;--okbg:#d8efe2;--bad:#b3302f;--wait:#8a6a12;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f151b;--card:#18212a;--ink:#e3e9ee;--mut:#98a6b2;--line:#2c3945;--acc:#74aeea;--ok:#5fd09a;--okbg:#17372a;--bad:#ff8a84;--wait:#e0b84a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f151b;--card:#18212a;--ink:#e3e9ee;--mut:#98a6b2;--line:#2c3945;--acc:#74aeea;--ok:#5fd09a;--okbg:#17372a;--bad:#ff8a84;--wait:#e0b84a;color-scheme:dark}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 120px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:10px 16px 8px;border-bottom:1px solid var(--line)}
+.wrap{max-width:780px;margin:0 auto}
+h1,h2,h3{font-family:"Bahnschrift","DIN Alternate","Arial Narrow",system-ui,sans-serif;margin:0}
+h1{font-size:1.3rem;line-height:1.2}h2{font-size:1.45rem;line-height:1.2;margin:2px 0 6px}h3{font-size:1rem;margin:16px 0 6px}
+.eyebrow{font:600 .75rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+#prog{font:600 .85rem ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+#tabs{display:flex;gap:6px;overflow-x:auto}
+#tabs button{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 10px;border-radius:999px;font:inherit;font-size:.82rem;cursor:pointer}
+#tabs .num{font:700 .75rem ui-monospace,Menlo,Consolas,monospace}
+#tabs button[aria-current="step"]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+#tabs button.done .num::after{content:" ✓"}
+#tabs button[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+main{padding:20px 16px 40px}section[hidden]{display:none}
+.skip{position:absolute;left:-999px;top:0;background:var(--acc);color:var(--bg);padding:8px 14px;z-index:20;border-radius:0 0 6px 0}.skip:focus{left:0}
+#lock:not(:empty){margin-top:6px}#secs:focus,h2:focus{outline:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (pointer:coarse){.p{min-height:46px}.sm{min-height:38px;padding:6px 12px}#tabs button{min-height:44px}}
+.desc{color:var(--mut);margin:0 0 12px}
+.meter{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:10px 0 4px}.meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.cnt{font:600 .8rem ui-monospace,Menlo,Consolas,monospace;color:var(--mut)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0}
+.qh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.qh b{font:700 .8rem ui-monospace,Menlo,Consolas,monospace;background:var(--ink);color:var(--bg);border-radius:4px;padding:1px 7px}
+.ctx{margin:0 0 10px;padding-left:10px;border-left:3px solid var(--line);color:var(--mut)}
+.ctx span,.tx span{display:block;font:600 .75rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;margin-bottom:1px}
+.tx{margin:0;line-height:2.15}.tx span{color:var(--acc)}
+.tx input{font:600 1rem ui-monospace,Menlo,Consolas,monospace;width:10.5em;max-width:100%;margin:0 3px;padding:1px 6px;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--mut);border-radius:0}
+.tx input:focus-visible,.f input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.p,.sm{border:1px solid var(--acc);background:var(--acc);color:var(--bg);font:600 .9rem system-ui,sans-serif;padding:9px 16px;border-radius:6px;cursor:pointer}
+.sm{padding:3px 9px;font-size:.8rem}.alt{background:transparent!important;color:var(--acc)!important}
+.p:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 6px}.hint{color:var(--mut);font-size:.85rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.f label{display:block;font-weight:600;margin:10px 0 3px}.f input{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid var(--line);border-bottom:2px solid var(--acc);border-radius:4px;background:transparent;color:var(--ink)}
+textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:4px;padding:8px;font:16px ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:transparent}
+.out{font:700 1.6rem "Bahnschrift","DIN Alternate","Arial Narrow",system-ui,sans-serif;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.mk{font-weight:700}.m1{color:var(--ok)}.m0{color:var(--bad)}.mn{color:var(--wait)}
+.row{padding:8px 10px;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;margin-bottom:6px;background:var(--card)}
+.row.r1{border-left-color:var(--ok)}.row.r0{border-left-color:var(--bad)}.row.rn{border-left-color:var(--wait)}
+.key{color:var(--mut);font-size:.85rem}.note{color:var(--wait);font-weight:600}
+@media (max-width:480px){.tx input{width:9em}.q{padding:12px}#tabs .lb{display:none}#tabs button[aria-current="step"] .lb{display:inline}}
+</style></head>
+<body><a class="skip" href="#secs">Skip to the test</a><noscript><p style="padding:16px">This test needs JavaScript. Please turn it on or try another browser.</p></noscript>
+<header><div class="wrap">
+<div class="top"><div><div class="eyebrow">Radio procedure test</div><h1>Operation Night Heron</h1></div><span id="prog" aria-live="polite"></span></div>
+<nav id="tabs" aria-label="Test sections"></nav><div id="lock" class="note" role="status"></div>
+</div></header>
+<main><div class="wrap" id="secs" tabindex="-1"></div></main>
+<script>
+const P=[
+["Checks","Radio Checks & Message Handling","Testing your signal, acknowledging and confirming orders, fixing mistakes, pausing, handing off and ending a transmission. Read the situation, then give the exact call that fits it. Multi-word calls go in a single box.",9],
+["Numbers","Numbers, Names & Timing","Passing numbers, spelling words, giving times, asking questions and reaching the right person without confusion.",5],
+["Status","Status & Emergencies","Reporting how the mission stands and taking control of the net when it matters most.",6],
+["Entry","Movement, Entry & Threat Calls","Calls used while moving through a building: entering, clearing, spotting, fighting and leaving.",11],
+["Signals","Silent Signals","No radio, no talking. Work out what your teammate is telling you with their hands and weapon.",5],
+["Ethics","Radio Ethics & Etiquette","How the radio should be used, who is responsible for it, and the habits of a disciplined operator. Answer in plain words.",7],
+["Scenarios","Field Scenarios","Longer situations that combine everything. Each blank is a separate call, in the order the events happen.",3]];
+const SL=[
+["a1",0,"Before moving out you want {c1} to tell you how strong and readable your signal is.","{c2}: “{c1}, this is {c2}. ___.”"],
+["a2",0,"{c1} asked for a signal check and you hear them perfectly.","{c2}: “{c1}, ___.”"],
+["a3",0,"Command orders {c2} to take the second position on the stack. {c2} must confirm they will carry out the order.","{c2}: “___.”"],
+["a4",0,"Static wiped out part of {c1}’s order. Ask for it again using the correct phrase (never the word reserved for fire instructions).","{c2}: “{c1}, ___.”"],
+["a5",0,"{c2} reported Door {d} as unlocked, then realized it is locked. Fix the mistake on the net.","{c2}: “___, Door {d} is locked.”"],
+["a6",0,"{c1} gave a clear order. You want them to know you understood it, without promising anything.","{c2}: “___.”"],
+["a7",0,"{c1} asks if your team is in position (it is) and if the rear door is open (it is not).","Position set? “___.” Rear door open? “___.”"],
+["a8",0,"You are giving a long report and need a short pause between two pieces of information, without ending your message.","{c2}: “Hallway secure. ___. Moving to Room {r}.”"],
+["a9",0,"You finish one report that needs orders in reply, then a second report that needs no answer.","Report 1: “…{c1}, ___.” Report 2: “…{c1}, ___.”"],
+["a10",0,"{c1} asks for a status. You need a few seconds to check and want to keep the line open.","{c2}: “{c1}, ___.”"],
+["a11",0,"You are treating a teammate and cannot answer right now. Other stations should be free to use the net.","{c2}: “{c1}, ___.”"],
+["a12",0,"You are finished with {c1} and about to call {c3} on the same net, without ending the conversation entirely.","{c2}: “{c1}, ___. {c3}, this is {c2}.”"],
+["b1",1,"You must read a grid number over the radio and make sure nobody mistakes the digits for words.","{c2}: “___: One-Five.”"],
+["b2",1,"You need to spell the street name “Marlowe” and want everyone to know letters are coming.","{c2}: “___: M-A-R-L-O-W-E.”"],
+["b3",1,"{c1} wants to know when you leave and how long the trip will take.","“My ___ is Zero-Two-Three-Zero. My ___ is Two-Zero minutes.”"],
+["b4",1,"You need an answer from {c1} and want the listener to know a response is required.","{c2}: “{c1}, ___: status of Door {d}?”"],
+["b5",1,"A radio operator has been relaying for {c1}, but you need the unit leader personally.","“{c1} ___, this is {c2}.”"],
+["b6",1,"The team leaves the staging area, then stops to treat an injury, then continues the mission.","Leaving: “{c1} is ___.” Resuming: “___.”"],
+["c1",2,"Everyone is accounted for and the mission is running on schedule.","{c1}: “Status ___.”"],
+["c2",2,"A locked door cost you ten minutes and a suspect is resisting, but your team is still effective.","{c1}: “Status ___.”"],
+["c3",2,"You have casualties and the mission is significantly compromised.","{c1}: “Status ___.”"],
+["c4",2,"A teammate’s last magazine runs dry in the middle of the fight.","{c2}: “___!”"],
+["c5",2,"Six victims are down and your team can only treat three at a time.","{c1}: “___!”"],
+["c6",2,"A teammate is down and the net is busy. You need to clear the net for a time-sensitive report.","{c1}: “___! Man down at Room {r}.”"],
+["c7",2,"Net control wants all other traffic stopped until further notice. Only the caller may speak.","Net control: “___.”"],
+["d1",3,"The security element must return to the working party.","{c1}: “Security, ___.”"],
+["d2",3,"The element nears Door {d}, which will be skipped. Later {c2} taps {c3} on the shoulder to take his place in the stack.","Door: “___ Door {d}.” Teammate: “___.”"],
+["d3",3,"The breacher is set and the stack is ready to enter Door {d}.","{c1}: “Door {d}, ___.”"],
+["d4",3,"You have checked every corner of Room {r}. No threats remain.","{c2}: “Room {r}: ___.”"],
+["d5",3,"You are about to step from Room {r} into a hallway where teammates are covering. You must prevent friendly fire.","{c2}: “___.” (either direction call is accepted)"],
+["d6",3,"You spot the suspect in the corner. Moments later your partner steps behind a wall and you lose sight of him.","First: “___.” Then: “___.”"],
+["d7",3,"You take fire from the North end of the hallway.","{c2}: “___ North!”"],
+["d8",3,"You are actively maneuvering to kill a specific enemy threat.","{c2}: “___.”"],
+["d9",3,"A suspect bolts out the back door of the building.","{c2}: “___ out the rear!”"],
+["d10",3,"The team meets a heavily defended position inside the building, in Room {r}.","{c2}: “___, Room {r}.”"],
+["d11",3,"You find laptops, documents and devices in Room {r}.","{c2}: “___, Room {r}.”"],
+["d12",3,"The objective is secure and the team begins leaving. Give both accepted calls for the departure.","“___” or “___.”"],
+["d13",3,"Command needs the current action, attack or mission stopped immediately.","Command: “___.”"],
+["d14",3,"Command is ready to launch the pre-briefed attack sequence for Team {n}.","Command: “Team {n}, ___.”"],
+["d15",3,"The training exercise is over. Everyone must cease fire and move to administrative actions.","Instructor: “___.”"],
+["e1",4,"In a loud hallway {c2} taps his helmet.","Meaning: ___."],
+["e2",4,"{c2} points to his ear protection just before an entry.","Brace for: ___."],
+["e3",4,"{c2} pumps a fist up and down.","Meaning: ___."],
+["e4",4,"{c2} taps a wall, then waves a hand in front of his face.","In order: ___, then ___."],
+["e5",4,"{c2} extends an arm straight forward.","Meaning: ___."],
+["e6",4,"{c2} raises his gun and rubs the stock. Later {c3} lowers his gun and taps the stock.","First signal: ___. Second signal: ___."],
+["f1",5,"You are about to key your microphone and can hear two voices already on the net.","Before transmitting, always ___ first so you don’t talk over another station."],
+["f2",5,"{c2} starts telling {c1} about weekend plans over the tactical net.","That unnecessary talk is called radio ___, and it breaks radio ___."],
+["f3",5,"A new operator rambles for a full minute on every transmission.","Good radio traffic is clear, ___ and to the point. Think first, then key the mic."],
+["f4",5,"After a mistake, a frustrated teammate swears on the net.","Swearing and insults never belong on the radio. Keep your language ___ at all times."],
+["f5",5,"{c2} says a teammate’s full name and home address aloud over the net.","Protect people by referring to them by their ___ instead of their real names."],
+["f6",5,"Traffic is getting messy and someone must direct who speaks and when.","The station that directs traffic and keeps order on the net is called ___. (two words)"],
+["f7",5,"{c2} was issued a radio at the start of the shift and signed for it.","The person a radio is issued to is ___ for it: keeping it charged, secure and working."],
+["f8",5,"{c2} realizes the radio is missing after leaving Room {r}.","A lost or stolen radio must be reported ___ to the unit leader or net control."],
+["f9",5,"A medic with a casualty report and an operator with a routine update key up at the same moment.","___ traffic always takes priority over routine traffic."],
+["f10",5,"An operator who is not net control hears another operator break procedure on the net.","Net discipline is the job of ___ on the net, not just of net control."],
+["g1",6,"Team {c1} stacks on Door {d}. The leader taps his helmet to bring up the breacher, points to his ear protection, and the entry is called over the radio. Room {r} is then checked corner to corner.","Tap on helmet means ___. Point to ear protection means ___. Radio: “Door {d}, ___.” After the sweep: “Room {r}, ___.”"],
+["g2",6,"Fire erupts from the North stairwell. {c2} is actively maneuvering on the shooter. Soon the team is pinned down with casualties and the mission is badly compromised, then a suspect flees out the back.","Alert: “___ North!” {c2}: “___.” {c1} reports status: “___.” Rear element: “___ out the back!”"],
+["g3",6,"{c3} fires his last round mid-fight. Six victims are down, more than the team can treat at once, so the medic takes the net for a time-sensitive report. After the wounded are treated the lead tells the team to carry on.","{c3}: “___!” Medic: “___! {c1}, ___ at Room {r}.” Lead: “___.”"],
+["g4",6,"Two operators trade jokes on the tactical net while {c1} has urgent traffic. {c1} takes the net, net control then orders every station silent until further notice, and the drill ends later.","The jokes are called radio ___. {c1}: “___! …” Net control: “___.” Instructor: “___.”"]];
+const SEP="¦¦",U=["Alpha","Bravo","Charlie","Delta","Echo","Foxtrot","Golf","Hotel"];
+const SB=Object.fromEntries(SL.map(s=>[s[0],s]));
+const nbl=s=>s[3].split("___").length-1;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,"");
+const clean=s=>String(s).replace(/¦/g,"").slice(0,200);
+function rng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=(h^h>>>16)>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fill(s,seed){const r=rng(seed+s[0]),u=shuf(U,r),v={};
+  ["c1","c2","c3"].forEach((k,i)=>v[k]=u[i]+" "+(1+Math.floor(r()*4)));
+  v.d=1+Math.floor(r()*6);v.r=1+Math.floor(r()*9);v.n=1+Math.floor(r()*4);
+  const f=t=>t.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m);return[f(s[2]),f(s[3])]}
+function draw(seed){const ids=[];P.forEach((p,pi)=>{const r=rng(seed+"p"+pi);shuf(SL.filter(s=>s[1]===pi).map(s=>s[0]),r).slice(0,p[3]).forEach(i=>ids.push(i))});return ids}
+let st={seed:Math.random().toString(36).slice(2,8),a:{},cs:"",nm:""};
+try{const o=JSON.parse(localStorage.getItem("nh2")||"null");if(o&&/^[a-z0-9]{4,12}$/.test(o.seed))st={seed:o.seed,a:o.a||{},cs:o.cs||"",nm:o.nm||""}}catch(e){}
+const ids=draw(st.seed);
+ids.forEach(id=>{const n=nbl(SB[id]);st.a[id]=Array.from({length:n},(_,k)=>clean((st.a[id]||[])[k]||""))});
+const save=()=>{try{localStorage.setItem("nh2",JSON.stringify(st))}catch(e){}};
+const filled=id=>st.a[id].every(x=>x.trim());
+const inPart=pi=>ids.filter(id=>SB[id][1]===pi);
+const left=pi=>inPart(pi).filter(id=>!filled(id)).length;
+const firstOpen=()=>{for(let i=0;i<P.length;i++)if(left(i))return i;return P.length};
+const SO=P.length;let cur=0,ADM=-1;
+const secs=$("secs"),tabs=$("tabs"),panes=[],meters=[],cnts=[],nexts=[],hints=[];
+function addPane(label,el,n){el.hidden=true;secs.append(el);const t=document.createElement("button");t.setAttribute("aria-label",(typeof n==="number"?"Part "+n+": ":"")+label);t.innerHTML="<span class=num>"+n+"</span><span class=lb>"+esc(label)+"</span>";const i=panes.length;t.onclick=()=>show(i);tabs.append(t);panes.push({el,t});return i}
+function allowed(i){if(i===ADM||i===cur)return true;const curDone=cur>=SO||left(cur)===0;return curDone&&i<=firstOpen()}
+let lt;function show(i,quiet){if(!allowed(i)){const m=$("lock");m.textContent=(cur<SO&&left(cur))?"Answer every question in this part before moving on.":"Finish the earlier parts first.";clearTimeout(lt);lt=setTimeout(()=>{m.textContent=""},4000);return}panes.forEach((p,k)=>{p.el.hidden=k!=i});if(i!==ADM)cur=i;paint();if(!quiet){scrollTo({top:0});const h=panes[i].el.querySelector("h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}if(panes[i].onshow)panes[i].onshow()}
+let q=0;
+P.forEach(([short,title,brief,n],pi)=>{
+  const s=document.createElement("section");
+  s.innerHTML="<div class=eyebrow>Part "+(pi+1)+" of "+P.length+"</div><h2>"+esc(title)+"</h2><p class=desc>"+esc(brief)+"</p><div class=meter aria-hidden=true><i></i></div><div class=cnt></div><div class=list></div><div class=acts><button class=p></button><span class=hint></span></div>";
+  const list=s.querySelector(".list");
+  inPart(pi).forEach(id=>{const [c,t]=fill(SB[id],st.seed);q++;
+    const card=document.createElement("div");card.className="q";
+    card.innerHTML="<div class=qh><b>Q"+q+"</b></div><p class=ctx><span>Situation</span>"+esc(c)+"</p>";
+    const tx=document.createElement("p");tx.className="tx";const lab=document.createElement("span");lab.textContent="Your call";tx.append(lab);
+    t.split("___").forEach((seg,k,arr)=>{tx.append(seg);if(k<arr.length-1){
+      const inp=document.createElement("input");inp.type="text";inp.autocomplete="off";inp.autocapitalize="off";inp.spellcheck=false;inp.setAttribute("autocorrect","off");inp.enterKeyHint="next";inp.value=st.a[id][k];
+      inp.setAttribute("aria-label","Question "+q+", blank "+(k+1));
+      inp.oninput=()=>{st.a[id][k]=clean(inp.value);save();paint()};
+      inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();const all=[...document.querySelectorAll("section:not([hidden]) .tx input")];const nx=all[all.indexOf(inp)+1];if(nx)nx.focus()}};
+      tx.append(inp)}});
+    card.append(tx);list.append(card)});
+  meters[pi]=s.querySelector(".meter i");cnts[pi]=s.querySelector(".cnt");nexts[pi]=s.querySelector(".p");hints[pi]=s.querySelector(".hint");
+  nexts[pi].onclick=()=>show(pi+1);
+  addPane(short,s,pi+1);
+});
+const so=document.createElement("section");
+so.innerHTML="<div class=eyebrow>Final step</div><h2>Sign off</h2><p class=desc>Close out the net with your callsign. Then send your code back to the person who gave you this test.</p><div class='box f'><div id=sum></div><label for=cs>Callsign (required)</label><input id=cs type=text maxlength=40 autocomplete=off><label for=nm>Name (so your results reach the right person)</label><input id=nm type=text maxlength=60 autocomplete=off></div><div class=acts><button class=p id=sgn>Sign off</button></div><div id=res hidden></div>";
+addPane("Sign off",so,"★");
+const ENC=o=>"NH2:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+function DEC(c){try{const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(4)))));
+  if(!o||o.v!==2||!/^[a-z0-9]{4,12}$/.test(o.s)||!Array.isArray(o.i)||o.i.length>80||!o.a)return null;
+  const seen=new Set(),r={};for(const id of o.i){if(!SB[id]||seen.has(id))return null;seen.add(id);const n=nbl(SB[id]);r[id]=Array.from({length:n},(_,k)=>clean(((o.a[id]||[])[k])||"")).join(SEP)}
+  return{cs:clean(o.cs||"").slice(0,40),nm:clean(o.nm||"").slice(0,60),t:+o.t||0,seed:o.s,ids:o.i,r}}catch(e){return null}}
+$("cs").value=st.cs;$("nm").value=st.nm;
+$("cs").oninput=e=>{st.cs=clean(e.target.value);save()};$("nm").oninput=e=>{st.nm=clean(e.target.value);save()};
+panes[SO].onshow=()=>{$("sum").innerHTML="<p>All "+ids.length+" questions are answered. Sign off when you are ready.</p>"};
+$("sgn").onclick=async()=>{
+  if(!st.cs.trim()){$("cs").focus();return}
+  const code=ENC({v:2,s:st.seed,cs:st.cs,nm:st.nm,t:Date.now(),i:ids,a:st.a});const r=$("res");r.hidden=false;
+  r.innerHTML="<div class=out>"+esc(st.cs)+", out.</div><div class=box><p><b>Last step:</b> send the code below to whoever gave you this test. Nothing is graded on this page.</p><textarea id=code rows=5 readonly></textarea><div class=acts><button class=p id=cp>Copy code</button><button class='p alt' id=dl hidden>Save as file</button></div><p id=cm class=desc></p></div>";
+  $("code").value=code;$("code").onfocus=e=>e.target.select();
+  $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(code);$("cm").textContent="Copied. Paste it into a message or email."}catch(e){$("code").select();$("cm").textContent="Select the code and copy it by hand."}};
+  try{const d=await claude.use("downloads");if(d){$("dl").hidden=false;$("dl").onclick=()=>d.save({filename:"night-heron-"+(st.cs.replace(/[^\w-]+/g,"_")||"callsign")+".txt",data:code}).catch(()=>{})}}catch(e){}
+  r.scrollIntoView({behavior:"smooth"});
+};
+function paint(){
+  const done=ids.filter(filled).length;$("prog").textContent=done+" / "+ids.length+" answered";
+  P.forEach((p,pi)=>{const tot=inPart(pi).length,l=left(pi);meters[pi].style.width=(100*(tot-l)/tot)+"%";cnts[pi].textContent=(tot-l)+" of "+tot+" answered";
+    nexts[pi].disabled=l>0;nexts[pi].textContent=pi<P.length-1?"Continue to Part "+(pi+2):"Continue to sign-off";hints[pi].textContent=l?"Answer every question in this part to continue ("+l+" left).":""});
+  panes.forEach((p,i)=>{if(i===ADM)return;const ok=allowed(i);p.t.setAttribute("aria-disabled",!ok);p.t.setAttribute("aria-current",p.el.hidden?"false":"step");p.t.classList.toggle("done",i<P.length&&left(i)===0)});
+  if(ADM>=0)panes[ADM].t.setAttribute("aria-current",panes[ADM].el.hidden?"false":"step");
+}
+cur=Math.min(firstOpen(),SO);show(cur,true);
+(async()=>{try{const u=await claude.use("user");if(u&&await u.canEdit())initAdminTab()}catch(e){}})();
+function initAdminTab(){
+  const a=document.createElement("section");
+  a.innerHTML="<div class=eyebrow>Owner only</div><h2>Admin</h2><p class=desc>Only you can see this tab. Answers and grades live in your private database, not in the page.</p><details open class=box><summary><b>Import submissions</b></summary><p class=desc>Paste one or more codes that start with NH2:</p><textarea id=imp rows=4></textarea><div class=acts><button class=p id=impb>Import</button><span id=impm class=desc></span></div></details><div id=alist></div>";
+  ADM=addPane("Admin",a,"⚙");let started=false;panes[ADM].onshow=()=>{if(!started){started=true;initAdmin()}};paint();
+}
+let db=null,key=null,cfg={manual:[5]},subs={},grades={},sel=null,note="Loading…",delId=null;
+const keyAlts=id=>key[id].split(";").map(x=>x.split("|").map(norm));
+const given=(s,id,j)=>(s.r[id]||"").split(SEP)[j]||"";
+const autoOK=(s,id)=>keyAlts(id).every((al,j)=>al.includes(norm(given(s,id,j))));
+const isMan=p=>cfg.manual.includes(p);
+function mk(sid,id){const g=(grades[sid]||{}).m||{};if(g[id]!==undefined)return g[id];return isMan(SB[id][1])?null:(autoOK(subs[sid],id)?1:0)}
+function tot(sid){let e=0,p=0;const pp=P.map(()=>0),pc=P.map(()=>0);subs[sid].ids.forEach(id=>{const pi=SB[id][1];pc[pi]++;const v=mk(sid,id);if(v===null)p++;else if(v){e++;pp[pi]++}});return{e,p,pp,pc,n:subs[sid].ids.length}}
+async function initAdmin(){
+  $("impb").onclick=doImport;$("alist").onclick=onClick;
+  db=await claude.use("db");if(!db){note="The database isn’t available in this view.";return render()}
+  try{const k=await db.doc("admin/key").get();key=k.exists&&k.data().k&&SL.every(s=>typeof k.data().k[s[0]]==="string")?k.data().k:null;
+    const c=await db.doc("admin/config").get();if(c.exists&&Array.isArray(c.data().manual))cfg={manual:c.data().manual}}catch(e){note="Couldn’t read the answer key ("+(e.code||"error")+")."}
+  if(!key){if(note==="Loading…")note="The answer key hasn’t been loaded yet. Ask Claude to load it, then reopen this tab."}else note="";
+  db.collection("submissions").onSnapshot(s=>{subs={};s.docs.forEach(d=>subs[d.id]=d.data());render()},e=>{note="Submissions unavailable ("+e.code+").";render()});
+  db.collection("grades").onSnapshot(s=>{grades={};s.docs.forEach(d=>grades[d.id]=d.data());render()},()=>{});
+  render();
+}
+const when=t=>t?new Date(t).toLocaleString():"";
+function render(){
+  const L=$("alist");if(!L)return;
+  let h=note?"<p class=note>"+esc(note)+"</p>":"";
+  if(!key){L.innerHTML=h;return}
+  if(sel&&subs[sel]){const s=subs[sel],T=tot(sel);
+    h+="<p><button class='sm alt' data-a=back>Back to list</button></p><h2>"+esc(s.callsign||"(no callsign)")+" <span class=key>"+esc(s.name||"")+"</span></h2><p class=key>Submitted "+esc(when(s.at))+" · version "+esc(s.seed)+"</p><p><b>"+T.e+" / "+T.n+"</b> correct"+(T.p?" · <span class=note>"+T.p+" waiting for your mark</span>":"")+"</p>";
+    let qn=0;P.forEach(([,title],pi)=>{if(!T.pc[pi])return;h+="<h3>Part "+(pi+1)+": "+esc(title)+" · "+(isMan(pi)?"graded by you":"auto-graded")+" · "+T.pp[pi]+" / "+T.pc[pi]+"</h3>";
+      s.ids.filter(id=>SB[id][1]===pi).forEach(id=>{qn++;const v=mk(sel,id),ov=((grades[sel]||{}).m||{})[id]!==undefined;const[c,t]=fill(SB[id],s.seed);let k=0;
+        const body=t.split("___").map((seg,j,arr)=>esc(seg)+(j<arr.length-1?"<b>"+(given(s,id,k)?esc(given(s,id,k)):"—")+"</b>":"")+(j<arr.length-1&&(k++,0)?"":"")).join("");
+        h+="<div class='row "+(v===1?"r1":v===0?"r0":"rn")+"'><div class=key>"+esc(c)+"</div><div>"+qn+". "+body+"</div><div class=key>Key: "+esc(key[id].split(";").map(x=>x.split("|").join(" or ")).join(" / "))+"</div><div><span class='mk "+(v===1?"m1":v===0?"m0":"mn")+"'>"+(v===1?"✓ correct":v===0?"✗ wrong":"? needs mark")+"</span> <span class=key>"+(ov?"(your mark)":isMan(pi)?"":"(auto)")+"</span> <button class=sm data-a=mark data-i="+esc(id)+" data-v=1>✓</button> <button class=sm data-a=mark data-i="+esc(id)+" data-v=0>✗</button>"+(ov?" <button class='sm alt' data-a=mark data-i="+esc(id)+" data-v=''>Clear</button>":"")+"</div></div>"})});
+  }else{
+    h+="<div class=box><b>Who grades what</b><p class=desc>Tap a part to switch it between auto-graded and graded by you. You can override any mark either way.</p>"+P.map(([,n],pi)=>"<button class='sm "+(isMan(pi)?"":"alt")+"' data-a=cfg data-p="+pi+">"+esc(n)+": "+(isMan(pi)?"you":"auto")+"</button>").join(" ")+"</div>";
+    const sids=Object.keys(subs).sort((a,b)=>(subs[b].at||0)-(subs[a].at||0));
+    h+="<h3>Submissions ("+sids.length+")</h3>";
+    if(!sids.length)h+="<p class=desc>None yet. Paste the codes people send back into the import box above.</p>";
+    else h+="<table><tr><th>Callsign</th><th>Name</th><th>Score</th><th></th></tr>"+sids.map(id=>{const T=tot(id),s=subs[id];return"<tr><td>"+esc(s.callsign)+"</td><td>"+esc(s.name)+"</td><td>"+T.e+" / "+T.n+(T.p?" <span class=note>("+T.p+" to mark)</span>":"")+"</td><td><button class=sm data-a=open data-id="+esc(id)+">Grade</button> <button class='sm alt' data-a=del data-id="+esc(id)+">"+(delId===id?"Confirm delete":"Delete")+"</button></td></tr>"}).join("")+"</table><div class=acts><button class=p data-a=csv>Export results (CSV)</button></div><textarea id=csvbox rows=6 hidden></textarea>";
+  }
+  L.innerHTML=h;
+}
+async function onClick(e){const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;
+  if(a==="open"){sel=b.dataset.id;render();scrollTo({top:0})}
+  else if(a==="back"){sel=null;render()}
+  else if(a==="mark"){const m=Object.assign({},(grades[sel]||{}).m),i=b.dataset.i;if(b.dataset.v==="")delete m[i];else m[i]=+b.dataset.v;grades[sel]={m};render();try{await db.doc("grades/"+sel).set({m})}catch(x){note="Couldn’t save that mark ("+(x.code||"error")+").";render()}}
+  else if(a==="cfg"){const p=+b.dataset.p;cfg={manual:isMan(p)?cfg.manual.filter(x=>x!==p):cfg.manual.concat(p)};render();try{await db.doc("admin/config").set(cfg)}catch(x){note="Couldn’t save the setting.";render()}}
+  else if(a==="del"){const id=b.dataset.id;if(delId!==id){delId=id;render();return}delId=null;try{await db.doc("submissions/"+id).delete();await db.doc("grades/"+id).delete()}catch(x){}render()}
+  else if(a==="csv"){const c=v=>'"'+String(v).replace(/"/g,'""')+'"';
+    const rows=[["Callsign","Name","Submitted","Correct","Waiting","Out of"].concat(P.map(p=>p[0])).map(c).join(",")];
+    Object.keys(subs).forEach(id=>{const s=subs[id],T=tot(id);rows.push([s.callsign,s.name,when(s.at),T.e,T.p,T.n].concat(T.pp.map((x,i)=>x+"/"+T.pc[i])).map(c).join(","))});
+    const csv=rows.join("\n");try{const d=await claude.use("downloads");if(d){await d.save({filename:"night-heron-results.csv",data:csv});return}}catch(x){}
+    const bx=$("csvbox");bx.hidden=false;bx.value=csv;bx.select()}
+}
+async function doImport(){
+  const codes=($("imp").value.match(/NH2:[A-Za-z0-9+\/=]+/g)||[]);const have=new Set(Object.values(subs).map(x=>x.code));let ok=0,dup=0,bad=0;
+  for(const c of codes){if(have.has(c)){dup++;continue}const o=DEC(c);if(!o){bad++;continue}
+    try{await db.collection("submissions").add({code:c,callsign:o.cs,name:o.nm,at:o.t,seed:o.seed,ids:o.ids,r:o.r});have.add(c);ok++}catch(x){bad++}}
+  $("impm").textContent=codes.length?ok+" imported"+(dup?", "+dup+" already imported":"")+(bad?", "+bad+" couldn’t be read":"")+".":"No codes found.";
+  if(ok)$("imp").value="";
+}
+</script>
+</body></html>
